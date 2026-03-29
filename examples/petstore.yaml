@@ -1,0 +1,184 @@
+version: "1.0"
+collection:
+  name: Pet Store API
+  description: A sample API for managing pets
+  version: "1.0.0"
+  authors:
+    - name: John Doe
+      email: john@example.com
+
+environments:
+  - name: Development
+    variables:
+      - name: baseUrl
+        value: http://localhost:8080
+      - name: apiKey
+        value: dev-key-123
+
+requests:
+  - id: list-pets
+    name: List all pets
+    description: Returns a list of all pets in the store with pagination
+    method: GET
+    url: "{{baseUrl}}/pets"
+    headers:
+      - name: Accept
+        value: application/json
+    params:
+      - name: limit
+        type: integer
+        required: false
+      - name: offset
+        type: integer
+        required: false
+    settings:
+      timeout: 5000
+      followRedirects: true
+
+  - id: search-pets
+    name: Search pets by name
+    description: Search for pets by name pattern
+    method: GET
+    url: "{{baseUrl}}/pets/search"
+    headers:
+      - name: Accept
+        value: application/json
+    params:
+      - name: q
+        type: string
+        required: true
+      - name: type
+        type: string
+        required: false
+    auth:
+      type: apikey
+      apikey:
+        key: X-API-Key
+        value: "{{apiKey}}"
+        in: header
+
+  - id: get-pet
+    name: Get a pet by ID
+    description: Returns a single pet by its ID
+    method: GET
+    url: "{{baseUrl}}/pets/{{petId}}"
+    headers:
+      - name: Accept
+        value: application/json
+    response:
+      default:
+        name: Pet
+        contentType: application/json
+        type: object
+        description: A pet in the store
+        properties:
+          id:
+            type: integer
+            description: Unique identifier
+          name:
+            type: string
+            description: Pet name
+          species:
+            type: string
+            description: Pet species
+          age:
+            type: integer
+            description: Pet age in years
+          tags:
+            type: array
+            description: Tags for the pet
+            items:
+              type: string
+
+  - id: create-pet
+    name: Create a new pet
+    description: Creates a new pet in the store
+    method: POST
+    url: "{{baseUrl}}/pets"
+    headers:
+      - name: Content-Type
+        value: application/json
+      - name: Accept
+        value: application/json
+    auth:
+      type: bearer
+      bearer:
+        token: "{{apiKey}}"
+    requestBody:
+      name: CreatePetRequest
+      contentType: application/json
+      type: object
+      description: Request to create a new pet
+      properties:
+        name:
+          type: string
+          required: true
+          description: Pet name
+        species:
+          type: string
+          required: true
+          description: Pet species (dog, cat, bird, etc.)
+        age:
+          type: integer
+          required: false
+          description: Pet age in years
+        tags:
+          type: array
+          required: false
+          description: Tags for the pet
+          items:
+            type: string
+    response:
+      default:
+        name: CreatePetResponse
+        contentType: application/json
+        type: object
+        description: The created pet
+        properties:
+          id:
+            type: integer
+            description: Unique identifier assigned by the server
+          name:
+            type: string
+          species:
+            type: string
+          age:
+            type: integer
+
+  - id: update-pet
+    name: Update a pet
+    description: Updates an existing pet
+    method: PUT
+    url: "{{baseUrl}}/pets/{{petId}}"
+    headers:
+      - name: Content-Type
+        value: application/json
+    auth:
+      type: basic
+      basic:
+        username: admin
+        password: secret123
+    body:
+      type: json
+      content: '{"name": "Updated Name"}'
+
+  - id: delete-pet
+    name: Delete a pet
+    description: Removes a pet from the store
+    method: DELETE
+    url: "{{baseUrl}}/pets/{{petId}}"
+
+  - id: get-stats
+    name: Get pet statistics
+    description: Returns statistics about pets in the store
+    method: GET
+    url: "{{baseUrl}}/stats"
+    headers:
+      - name: Accept
+        value: application/json
+    auth:
+      type: apikey
+      apikey:
+        key: api_key
+        value: "{{apiKey}}"
+        in: query
